@@ -104,17 +104,17 @@ def _load_yaml(path: Path) -> dict:
         return yaml.safe_load(handle)
 
 
-def load_model_spec(path: Path) -> ModelSpec:
-    return ModelSpec.model_validate(_load_yaml(path))
+def load_model_spec(path: str | Path) -> ModelSpec:
+    return ModelSpec.model_validate(_load_yaml(Path(path)))
 
 
-def load_dataset_spec(path: Path) -> DatasetSpec:
-    return DatasetSpec.model_validate(_load_yaml(path))
+def load_dataset_spec(path: str | Path) -> DatasetSpec:
+    return DatasetSpec.model_validate(_load_yaml(Path(path)))
 
 
-def load_quality_run(path: Path) -> QualityRunSpec:
-    return QualityRunSpec.model_validate(_load_yaml(path))
+def load_quality_run(path: str | Path) -> QualityRunSpec:
+    return QualityRunSpec.model_validate(_load_yaml(Path(path)))
 
 
-def load_throughput_run(path: Path) -> ThroughputRunSpec:
-    return ThroughputRunSpec.model_validate(_load_yaml(path))
+def load_throughput_run(path: str | Path) -> ThroughputRunSpec:
+    return ThroughputRunSpec.model_validate(_load_yaml(Path(path)))
