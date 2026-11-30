@@ -42,7 +42,7 @@ vllm serve ... &   # launch the candidate engine per the model YAML engine args
 embed-bench gate1 --model qwen3-emb-0.6b-bf16 --models-dir configs/models --base-url http://localhost:8000
 ```
 
-Gate 1 compares vLLM-served embeddings against the sentence-transformers reference: min cosine >= 0.999, mean cosine >= 0.9999. Batch invariance tolerance 1e-3.
+Gate 1 compares vLLM-served embeddings against the sentence-transformers reference: min cosine >= 0.998, mean cosine >= 0.9995. The thresholds were recalibrated after measuring the cross-implementation bf16 kernel noise floor on qwen3-emb-0.6b (see spec v0.5). Batch invariance tolerance 1e-3.
 
 ## Stage 1: quality
 
@@ -68,6 +68,30 @@ embed-bench throughput \
   --base-url http://localhost:8000 \
   --out-root .
 ```
+
+## Unattended loop: all models
+
+`scripts/run_all.sh` loops every pinned model through gate0 → vLLM serve → gate1 → Stage 2 throughput → teardown, with no interaction. It is resumable: models whose `results/<model>.status` ends in `ALL_OK` are skipped, and any model that fails is recorded and the loop moves on to the next one.
+
+```bash
+cd embed-bench
+git pull
+nohup scripts/run_all.sh > /tmp/run_all.log 2>&1 &      # all pinned models
+tail -f /tmp/run_all.log                                # optional live view
+cat results/*.status                                    # per-model progress
+```
+
+A subset of models can be given as arguments:
+
+```bash
+scripts/run_all.sh qwen3-emb-4b-bf16 qwen3-emb-8b-bf16
+```
+
+Env knobs: `FORCE=1` re-runs models already marked `ALL_OK`; `GPU_MEM_UTIL` (default `0.5`) is passed to vLLM alongside the YAML engine args; `MAX_WAIT` (default `3600` s) bounds the health wait so a slow first download does not hang the loop; `VLLM_PORT` (default `8000`); `THROUGHPUT_CONFIG` selects the Stage 2 run config; `DRY_RUN=1` prints the plan without executing.
+
+Per-model artifacts land in `results/` (`<model>.status`, `<model>.gate0.log`, `<model>.serve.log`, `<model>.gate1.log`, `<model>.throughput.log`) and throughput runs under `runs/stage2-<model>-<timestamp>/`. The script exits non-zero if any model failed; the summary table at the end shows the per-phase outcome for every model.
+
+Known limits: `harrier-27b` will not fit at `GPU_MEM_UTIL=0.5` alongside the ST reference; `llama-embed-nemotron-8b` is gated and needs `HF_TOKEN` exported before the loop starts; a model whose engine or tokenizers version conflicts with the venv fails its phase and is recorded as `FAILED` without blocking the rest.
 
 ## Known scaffold limitations
 

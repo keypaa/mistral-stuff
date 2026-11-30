@@ -76,6 +76,8 @@ def _cmd_quality(args) -> int:
 
 def _cmd_throughput(args) -> int:
     run_cfg = load_throughput_run(args.run_config)
+    if args.run_id:
+        run_cfg = run_cfg.model_copy(update={"run_id": args.run_id})
     spec = load_model_spec(args.models_dir / f"{args.model}.yaml")
     run_stage2(run_cfg, spec, args.base_url, args.out_root)
     return 0
@@ -116,6 +118,7 @@ def build_parser() -> argparse.ArgumentParser:
     throughput.add_argument("--models-dir", required=True, type=_path)
     throughput.add_argument("--base-url", required=True)
     throughput.add_argument("--out-root", required=True, type=_path)
+    throughput.add_argument("--run-id", default=None, help="override the config run_id")
     throughput.set_defaults(func=_cmd_throughput)
 
     return parser
