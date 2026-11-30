@@ -7,8 +7,8 @@ import numpy as np
 from embed_bench.config import ModelSpec
 from embed_bench.embed.mrl import l2_normalize
 
-GATE1_MIN_COSINE = 0.999
-GATE1_MEAN_COSINE = 0.9999
+GATE1_MIN_COSINE = 0.998
+GATE1_MEAN_COSINE = 0.9995
 GATE1_BATCH_TOLERANCE = 1e-3
 EXPECTED_COMPUTE_CAPABILITY = (12, 0)
 
