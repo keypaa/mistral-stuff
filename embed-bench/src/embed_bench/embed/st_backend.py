@@ -45,7 +45,7 @@ class SentenceTransformersBackend:
         return None
 
     def _encode(self, texts: list[str], prompt_name: str | None) -> np.ndarray:
-        kwargs: dict = {"batch_size": self._batch_size, "normalize": False}
+        kwargs: dict = {"batch_size": self._batch_size}
         if prompt_name is not None:
             kwargs["prompt_name"] = prompt_name
         kwargs.update(self.spec.st_encode_kwargs)
