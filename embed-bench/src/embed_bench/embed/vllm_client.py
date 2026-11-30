@@ -37,8 +37,6 @@ class VllmClient:
             "model": self.model,
             "encoding_format": "float",
         }
-        if self._dim is not None:
-            payload["dimensions"] = self._dim
         request = urllib.request.Request(
             f"{self.base_url}/v1/embeddings",
             data=json.dumps(payload).encode("utf-8"),

@@ -65,4 +65,5 @@ embed-bench throughput \
 - Stage 1 keeps the embedded corpus in RAM per (model, dataset, language) and writes shards next to it; with the `--max-docs` cap this is smoke-only. Full runs need the sharded/embed-then-stream plan from spec section 7.
 - Throughput concurrency means parallel single-text requests over a thread pool; the engine-side `vllm bench serve` numbers (see `serve/vllm_launch.py`) are the authoritative Stage 2 rows.
 - `synthetic_texts` approximates tokens as 0.75 words/token (whitespace heuristic); record it in the manifest, do not quote it as tokenizer-accurate.
+- The vLLM client never sends `dimensions`: MRL truncation is done harness-side via `embed.mrl.slice_mrl` (slice first d dims, then L2-renormalize) per spec section 7, giving exact truncation semantics independent of engine support.
 - Run configs ship with empty `models`/`datasets` lists; fill them (ids matching YAMLs in `configs/models`, `configs/datasets`) before a real run.
