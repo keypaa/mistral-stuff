@@ -1,0 +1,15 @@
+id: qwen3-emb-4b-bf16
+repo: Qwen/Qwen3-Embedding-4B
+revision: TODO_PIN_SHA
+license_expected: apache-2.0
+license_class: permissive
+tier: A
+dim_native: 2560
+mrl_dims: [2560, 2048, 1536, 1024, 768, 512, 256, 128]
+max_len: 8192
+pooling: last_token
+prompts:
+  source: from_st_config
+engine:
+  name: vllm
+  args: ["--runner", "pooling", "--dtype", "bfloat16", "--max-model-len", "8192"]

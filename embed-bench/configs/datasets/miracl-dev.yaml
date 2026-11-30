@@ -1,0 +1,6 @@
+id: miracl-dev
+repo: miracl/miracl
+corpus_repo: miracl/miracl-corpus
+revision: TODO_PIN_SHA
+languages: [en, zh, ru, fr, es]
+role: primary_in_language

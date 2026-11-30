@@ -1,0 +1,17 @@
+id: llama-embed-nemotron-8b-bf16
+repo: nvidia/llama-embed-nemotron-8b
+revision: TODO_PIN_SHA
+license_expected: nvidia-open-model-license
+license_class: non_commercial
+tier: B
+dim_native: 4096
+mrl_dims: []
+max_len: 8192
+pooling: mean
+prompts:
+  source: explicit
+  query: "Query: "
+  document: ""
+engine:
+  name: vllm
+  args: ["--runner", "pooling", "--dtype", "bfloat16", "--max-model-len", "8192", "--trust-remote-code"]

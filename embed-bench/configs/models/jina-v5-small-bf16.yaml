@@ -1,0 +1,17 @@
+id: jina-v5-small-bf16
+repo: jinaai/jina-embeddings-v5-text-small
+revision: TODO_PIN_SHA
+license_expected: cc-by-nc-4.0
+license_class: non_commercial
+tier: B
+dim_native: 1024
+mrl_dims: [1024, 512, 256, 128, 64]
+max_len: 32768
+pooling: last_token
+prompts:
+  source: from_st_config
+st_encode_kwargs:
+  task: retrieval
+engine:
+  name: vllm
+  args: ["--runner", "pooling", "--dtype", "bfloat16", "--max-model-len", "32768", "--trust-remote-code", "--hf-overrides", "{\"jina_task\": \"retrieval\"}"]

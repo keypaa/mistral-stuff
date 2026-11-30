@@ -1,0 +1,16 @@
+id: bge-m3-bf16
+repo: BAAI/bge-m3
+revision: TODO_PIN_SHA
+license_expected: mit
+license_class: permissive
+tier: A
+dim_native: 1024
+mrl_dims: []
+max_len: 8192
+pooling: cls
+prompts:
+  source: explicit
+  query: "Represent this sentence for searching relevant passages: "
+engine:
+  name: vllm
+  args: ["--runner", "pooling", "--dtype", "bfloat16", "--max-model-len", "8192"]
