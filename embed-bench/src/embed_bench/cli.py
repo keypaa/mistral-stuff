@@ -44,6 +44,8 @@ def _cmd_gate1(args) -> int:
 
 def _cmd_quality(args) -> int:
     run_cfg = load_quality_run(args.run_config)
+    if args.run_id:
+        run_cfg = run_cfg.model_copy(update={"run_id": args.run_id})
     models = load_models_dir(args.models_dir)
     from embed_bench.registry import load_datasets_dir
 
@@ -105,6 +107,7 @@ def build_parser() -> argparse.ArgumentParser:
     quality.add_argument("--out-root", required=True, type=_path)
     quality.add_argument("--max-docs", type=int, default=None)
     quality.add_argument("--max-queries", type=int, default=None)
+    quality.add_argument("--run-id", default=None, help="override the config run_id")
     quality.set_defaults(func=_cmd_quality)
 
     throughput = subparsers.add_parser("throughput", help="stage 2 throughput grid")
