@@ -52,7 +52,7 @@ def run_stage1(
                     language,
                     dataset_cfg.revision,
                     corpus_repo=dataset_cfg.corpus_repo,
-                    corpus_revision=dataset_cfg.revision,
+                    corpus_revision=dataset_cfg.corpus_revision or dataset_cfg.revision,
                     max_queries=max_queries,
                     max_docs=max_docs,
                 )

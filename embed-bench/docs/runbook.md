@@ -72,6 +72,8 @@ embed-bench throughput \
 ## Known scaffold limitations
 
 - Stage 1 keeps the embedded corpus in RAM per (model, dataset, language) and writes shards next to it; with the `--max-docs` cap this is smoke-only. Full runs need the sharded/embed-then-stream plan from spec section 7.
+- Smoke caps: queries are selected from the dev qrels first and their positive documents are always included in the streamed corpus, with filler documents topping up to `--max-docs`; the cap is therefore approximate and smoke metrics are not comparable to full runs (positives are guaranteed present).
+- The MIRACL loader reads topics/qrels TSVs and gzipped JSONL corpus shards directly from the pinned repos (stdlib only); it does not use the `datasets` library, which no longer supports the script-based `miracl/miracl` repo.
 - Throughput concurrency means parallel single-text requests over a thread pool; the engine-side `vllm bench serve` numbers (see `serve/vllm_launch.py`) are the authoritative Stage 2 rows.
 - `synthetic_texts` approximates tokens as 0.75 words/token (whitespace heuristic); record it in the manifest, do not quote it as tokenizer-accurate.
 - The vLLM client never sends `dimensions`: MRL truncation is done harness-side via `embed.mrl.slice_mrl` (slice first d dims, then L2-renormalize) per spec section 7, giving exact truncation semantics independent of engine support.

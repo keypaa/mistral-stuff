@@ -26,10 +26,15 @@ def embed_corpus(
     return embeddings
 
 
-def _summarize(per_query: dict[str, list[float]], language: str, n_queries: int) -> dict:
+def _summarize(per_query: dict[str, list[float]], language: str, n_queries: int, bootstrap) -> dict:
     summary: dict = {"language": language, "queries": n_queries, "metrics": {}}
     for name, values in per_query.items():
-        low, high = bootstrap_ci(values)
+        low, high = bootstrap_ci(
+            values,
+            resamples=bootstrap.resamples,
+            ci=bootstrap.ci,
+            seed=bootstrap.seed,
+        )
         summary["metrics"][name] = {
             "mean": float(np.mean(values)),
             "ci_low": low,
@@ -56,4 +61,4 @@ def evaluate_eval_set(
     _, top_idx = exact_topk(query_vectors, sorted(shard_dir.glob("shard-*.npy")), TOP_K)
     rankings = [[eval_set.corpus_ids[i] for i in row] for row in top_idx]
     per_query = per_query_metrics(rankings, eval_set.qrels, run_cfg.metrics)
-    return _summarize(per_query, eval_set.language, len(eval_set.queries))
+    return _summarize(per_query, eval_set.language, len(eval_set.queries), run_cfg.bootstrap)

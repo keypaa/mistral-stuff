@@ -4,6 +4,8 @@ from embed_bench.datasets.base import EvalSet
 def load_mteb_eval(
     language: str,
     revision: str,
+    corpus_repo: str | None = None,
+    corpus_revision: str | None = None,
     max_queries: int | None = None,
     max_docs: int | None = None,
 ) -> EvalSet:

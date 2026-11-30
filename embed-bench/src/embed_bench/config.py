@@ -61,6 +61,7 @@ class DatasetSpec(FrozenModel):
     repo: str
     corpus_repo: str | None = None
     revision: str = REVISION_PENDING
+    corpus_revision: str | None = None
     languages: list[str] = []
     role: str = ""
 

@@ -2,5 +2,6 @@ id: miracl-dev
 repo: miracl/miracl
 corpus_repo: miracl/miracl-corpus
 revision: 5be20db9509754dadad47689368639fcec739c00
+corpus_revision: d921ec7e349ce0d28daf30b2da9da5ee698bef0d
 languages: [en, zh, ru, fr, es]
 role: primary_in_language
