@@ -22,6 +22,15 @@ uv pip install --system "embed-bench[serve]"  # vLLM serving node only
 
 ## Gates
 
+Per-model shortcut (pin check, gate0, background serve with the YAML engine args, health wait, gate1, teardown, GPU drain):
+
+```bash
+scripts/gate_model.sh qwen3-emb-0.6b-bf16          # port 8000
+DOCUMENTS=1000 LOG=/tmp/vllm-q06b.log scripts/gate_model.sh qwen3-emb-0.6b-bf16 8001
+```
+
+Or step by step:
+
 ```bash
 embed-bench gate0 --model qwen3-emb-0.6b-bf16 --models-dir configs/models
 ```
