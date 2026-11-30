@@ -3,6 +3,7 @@ import numpy as np
 from embed_bench.config import ModelSpec
 
 _QUERY_PROMPT_CANDIDATES = ("query", "web_search_query")
+_TORCH_DTYPES = {"bfloat16": "bfloat16", "float16": "float16"}
 
 
 class SentenceTransformersBackend:
@@ -25,6 +26,11 @@ class SentenceTransformersBackend:
             revision=spec.revision,
             trust_remote_code=True,
         )
+        dtype_name = _TORCH_DTYPES.get(spec.precision)
+        if dtype_name is not None:
+            import torch
+
+            self._model = self._model.to(getattr(torch, dtype_name))
         prompts = getattr(self._model, "prompts", None) or {}
         self.prompts = dict(prompts)
 

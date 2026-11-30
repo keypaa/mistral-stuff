@@ -1,6 +1,8 @@
 # Sift Embedding Benchmark: reproducible model selection
 
-*Draft v0.4, 30 Nov 2026. For Keylhan (keypaa). Its output feeds the embedding-model decision record of Sift.*
+*Draft v0.5, 30 Nov 2026. For Keylhan (keypaa). Its output feeds the embedding-model decision record of Sift.*
+
+*v0.5 changes: first empirical Gate 1 run (Qwen3-Embedding-0.6B, RTX PRO 6000 Blackwell) showed a BF16 engine vs FP32 ST reference lands at mean cosine ~0.9999 by construction; reference is now loaded at the model's serving precision (section 10). vLLM `dimensions` parameter constraint documented (only with `is_matryoshka` in config.json or hf-overrides); MRL truncation stays harness-side (section 12).*
 
 *v0.3 changes: non-inferiority decision rule (section 11), Stage 3 de-circularised (section 6), exact-search memory plan (section 7), Gate 1 and Gate 2 hardened (section 10), per-model environment pinning (section 4), H200 projection protocol (OPEN-10), Nemotron-3-Embed-1B and Harrier card corrections (section 3).*
 
@@ -133,7 +135,7 @@ vllm serve Qwen/Qwen3-Embedding-0.6B --revision <SHA> --runner pooling --dtype b
 vllm bench serve --model Qwen/Qwen3-Embedding-0.6B --backend openai-embeddings --endpoint /v1/embeddings --dataset-name random --random-input-len 512 --num-prompts 2000 --max-concurrency 32
 ```
 
-Dimension truncation at serve time uses the `dimensions` pooling parameter (V in vLLM docs) for MRL-capable models. Sparse and multi-vector BGE-M3 outputs need other pooling tasks (token\_embed for multi-vector, V); out of scope unless you want hybrid retrieval.
+Dimension truncation is done harness-side (slice first d dims, then L2-renormalize, section 7). vLLM's `dimensions` request parameter (V in docs) only works when the model's `config.json` declares `is_matryoshka` (overridable per model with `--hf-overrides '{"is_matryoshka": true}'`); several candidates (e.g. Qwen3-Embedding) do not declare it and the engine returns HTTP 400 if `dimensions` is sent. Harness-side truncation is engine-independent and matches the spec's slice-plus-renorm semantics. Sparse and multi-vector BGE-M3 outputs need other pooling tasks (token\_embed for multi-vector, V); out of scope unless you want hybrid retrieval.
 
 **Grid.** Input length in tokens: 32, 128, 512, 2048, 8192. Concurrency or batch: 1, 8, 32, 128, 512. Two data sources: synthetic random tokens (comparable across models) and a replay of 10k real corpus samples (realistic length mix). 3 warm-up runs, then 5 timed repeats; report median plus min and max.
 
@@ -231,7 +233,7 @@ class ModelSpec(BaseModel):
 ## 10. Gates (fail closed)
 
 - **Gate 0, environment:** torch sees the GPU with compute capability 12.0; the pinned engine loads each model; license on the card matches `license_expected` and its class (permissive or non-commercial) is recorded; revision SHA recorded.
-- **Gate 1, correctness:** on 1,000 documents, embeddings from the serving engine vs the sentence-transformers reference must agree. Suggested thresholds: minimum cosine 0.999 and mean cosine 0.9999. Correct implementations agree far above 0.99; a subtly wrong pooling or truncation side can pass 0.99 on short texts. Thresholds are fixed before the run, never tuned after it. Results must also not change with batch size beyond a fixed tolerance. Per precision: for BF16 the reference is sentence-transformers on the same revision; for FP8 or other low precision there is no equivalent reference, so Gate 1 validates the BF16 engine and the low-precision candidate is judged by its quality delta against BF16.
+- **Gate 1, correctness:** on 1,000 documents, embeddings from the serving engine vs the sentence-transformers reference must agree. Suggested thresholds: minimum cosine 0.999 and mean cosine 0.9999. Correct implementations agree far above 0.99; a subtly wrong pooling or truncation side can pass 0.99 on short texts. Thresholds are fixed before the run, never tuned after it. Results must also not change with batch size beyond a fixed tolerance. Per precision: for BF16 the reference is sentence-transformers on the same revision, loaded at the model's serving precision (BF16), so Gate 1 isolates serving-path divergence (pooling, prefixes, truncation) from dtype rounding; an FP32 reference against a BF16 engine lands around mean cosine 0.9998-0.9999 from precision noise alone and cannot pass the mean threshold by construction. For FP8 or other low precision there is no equivalent reference, so Gate 1 validates the BF16 engine and the low-precision candidate is judged by its quality delta against BF16.
 - **Gate 2, reproduction:** reproduce one published retrieval score for a Tier A model (for example Qwen3-Embedding-0.6B on a task in the pinned mteb suite). Suggested tolerance: within 1 nDCG point. Reproduce from the model's own paper or card config (exact task, subset, and query instruction), because leaderboard numbers embed undocumented prompt choices; a mismatch there is a spec difference, not a pipeline bug. If reproduction still fails, stop and find the pipeline bug before benchmarking anything.
 - **Gate 3, determinism:** run the same config twice (second time after a reboot or on another day); report the difference in nDCG@10 and in tokens/s. Quality should match to the noise level of Gate 1; throughput drift above a few percent must be explained.
 
