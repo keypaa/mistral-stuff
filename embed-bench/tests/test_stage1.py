@@ -24,6 +24,7 @@ class StubDataset:
     id = "stub"
     corpus_repo = None
     revision = "a" * 40
+    corpus_revision = "b" * 40
 
 
 def _run_cfg():
