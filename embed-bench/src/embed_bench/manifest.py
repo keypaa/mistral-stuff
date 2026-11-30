@@ -55,3 +55,10 @@ def write_manifest(run_dir: Path, payload: dict[str, Any]) -> Path:
     body["git_commit"] = git_commit()
     target.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return target
+
+
+def quarantine_failed_run(run_dir: Path) -> Path:
+    if (run_dir / "metrics.json").exists():
+        return run_dir
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    return run_dir.rename(run_dir.with_name(f"{run_dir.name}-failed-{stamp}"))

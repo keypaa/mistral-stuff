@@ -96,3 +96,27 @@ def test_stage1_rejects_duplicate_run(tmp_path, monkeypatch):
     except FileExistsError:
         return
     raise AssertionError("expected FileExistsError for repeated run_id")
+
+
+def test_stage1_quarantines_failed_run(tmp_path, monkeypatch):
+    def _boom(*args, **kwargs):
+        raise RuntimeError("dataset load failed")
+
+    monkeypatch.setattr(stage1, "load_eval_set", _boom)
+    try:
+        stage1.run_stage1(
+            _run_cfg(),
+            {"stub-model": object()},
+            {"stub": StubDataset()},
+            tmp_path,
+            lambda spec: StubBackend(dim=4),
+        )
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("expected RuntimeError to propagate")
+    runs = tmp_path / "runs"
+    assert not (runs / "test-stage1").exists()
+    failed = list(runs.glob("test-stage1-failed-*"))
+    assert len(failed) == 1
+    assert (failed[0] / "manifest.json").exists()
