@@ -7,6 +7,7 @@ from embed_bench.datasets.base import EvalSet
 
 QUERIES_REPO = "miracl/miracl"
 CORPUS_REPO = "miracl/miracl-corpus"
+HUNT_WINDOW_ROWS = 2_000_000
 _USER_AGENT = "embed-bench/0.4"
 
 
@@ -42,7 +43,6 @@ def _parse_qrels(text: str) -> dict[str, set[str]]:
 def _select_queries(
     topics: list[tuple[str, str]],
     qrels: dict[str, set[str]],
-    max_queries: int | None,
 ) -> tuple[list[tuple[str, str]], set[str]]:
     selected: list[tuple[str, str]] = []
     wanted: set[str] = set()
@@ -52,8 +52,6 @@ def _select_queries(
             continue
         selected.append((qid, query))
         wanted |= relevant
-        if max_queries is not None and len(selected) >= max_queries:
-            break
     return selected, wanted
 
 
@@ -78,13 +76,14 @@ def load_miracl_eval(
             f"/{name}/qrels/qrels.{name}-dev.tsv"
         )
     )
-    selected, wanted = _select_queries(topics, qrels, max_queries)
+    selected, wanted = _select_queries(topics, qrels)
 
     corpus = corpus_repo or CORPUS_REPO
     corpus_name = f"miracl-corpus-v1.0-{language}"
     corpus_ids: list[str] = []
     corpus_texts: list[str] = []
     collected: set[str] = set()
+    hunted_extra = 0
     shard = 0
     while True:
         url = (
@@ -106,8 +105,10 @@ def load_miracl_eval(
                 elif max_docs is None or len(corpus_ids) < max_docs:
                     corpus_ids.append(docid)
                     corpus_texts.append(row["text"])
-                if max_docs is not None and len(corpus_ids) >= max_docs and wanted <= collected:
-                    break
+                if max_docs is not None and len(corpus_ids) >= max_docs:
+                    hunted_extra += 1
+                    if wanted <= collected or hunted_extra >= HUNT_WINDOW_ROWS:
+                        break
         except urllib.error.HTTPError as exc:
             if exc.code != 404:
                 raise
