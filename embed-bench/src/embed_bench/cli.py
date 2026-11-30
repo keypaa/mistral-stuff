@@ -48,10 +48,22 @@ def _cmd_quality(args) -> int:
     from embed_bench.registry import load_datasets_dir
 
     datasets = load_datasets_dir(args.datasets_dir)
+    if not run_cfg.models or not run_cfg.datasets:
+        print(
+            "run config must list models and datasets explicitly",
+            file=sys.stderr,
+        )
+        return 2
+    try:
+        selected_models = {mid: models[mid] for mid in run_cfg.models}
+        selected_datasets = {did: datasets[did] for did in run_cfg.datasets}
+    except KeyError as exc:
+        print(f"unknown id in run config: {exc}", file=sys.stderr)
+        return 2
     run_stage1(
         run_cfg,
-        models,
-        datasets,
+        selected_models,
+        selected_datasets,
         args.out_root,
         _st_backend_factory,
         max_docs=args.max_docs,
