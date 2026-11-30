@@ -1,6 +1,6 @@
 id: qwen3-emb-0.6b-bf16
 repo: Qwen/Qwen3-Embedding-0.6B
-revision: TODO_PIN_SHA
+revision: 97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3
 license_expected: apache-2.0
 license_class: permissive
 tier: A

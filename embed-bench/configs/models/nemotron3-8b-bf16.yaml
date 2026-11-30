@@ -1,6 +1,6 @@
 id: nemotron3-8b-bf16
 repo: nvidia/Nemotron-3-Embed-8B-BF16
-revision: TODO_PIN_SHA
+revision: d1f2f25730bbd775b99b29185134bc86653bf2d1
 license_expected: openmdw-1.1
 license_class: permissive
 tier: A

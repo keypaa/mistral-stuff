@@ -1,6 +1,6 @@
 id: qwen3-emb-4b-bf16
 repo: Qwen/Qwen3-Embedding-4B
-revision: TODO_PIN_SHA
+revision: 5cf2132abc99cad020ac570b19d031efec650f2b
 license_expected: apache-2.0
 license_class: permissive
 tier: A

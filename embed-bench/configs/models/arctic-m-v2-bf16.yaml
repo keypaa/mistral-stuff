@@ -1,6 +1,6 @@
 id: arctic-m-v2-bf16
 repo: Snowflake/snowflake-arctic-embed-m-v2.0
-revision: TODO_PIN_SHA
+revision: 95c2741480856aa9666782eb4afe11959938017f
 license_expected: apache-2.0
 license_class: permissive
 tier: A

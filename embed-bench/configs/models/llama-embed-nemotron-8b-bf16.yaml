@@ -1,6 +1,6 @@
 id: llama-embed-nemotron-8b-bf16
 repo: nvidia/llama-embed-nemotron-8b
-revision: TODO_PIN_SHA
+revision: b565a1ea0ffa50fb489d6954a9e74b0a7d463326
 license_expected: nvidia-open-model-license
 license_class: non_commercial
 tier: B

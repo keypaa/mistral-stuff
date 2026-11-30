@@ -1,6 +1,6 @@
 id: harrier-0.6b-bf16
 repo: microsoft/harrier-oss-v1-0.6b
-revision: TODO_PIN_SHA
+revision: f9b9dc8d367d443f2479d27aa5d8d2850c0774ee
 license_expected: mit
 license_class: permissive
 tier: B
