@@ -39,3 +39,14 @@ def test_bootstrap_ci_constant():
 def test_non_inferior():
     assert non_inferior(-0.009, margin=0.01)
     assert not non_inferior(-0.011, margin=0.01)
+
+
+def test_bootstrap_ci_rejects_empty_values():
+    import pytest
+
+    from embed_bench.quality.metrics import bootstrap_ci, paired_bootstrap_diff
+
+    with pytest.raises(ValueError):
+        bootstrap_ci([])
+    with pytest.raises(ValueError):
+        paired_bootstrap_diff([], [])

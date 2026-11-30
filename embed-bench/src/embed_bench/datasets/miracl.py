@@ -84,6 +84,7 @@ def load_miracl_eval(
     corpus_texts: list[str] = []
     collected: set[str] = set()
     hunted_extra = 0
+    stop = False
     shard = 0
     while True:
         url = (
@@ -108,12 +109,13 @@ def load_miracl_eval(
                 if max_docs is not None and len(corpus_ids) >= max_docs:
                     hunted_extra += 1
                     if wanted <= collected or hunted_extra >= HUNT_WINDOW_ROWS:
+                        stop = True
                         break
         except urllib.error.HTTPError as exc:
             if exc.code != 404:
                 raise
             exhausted = True
-        if exhausted or rows_read == 0:
+        if stop or exhausted or rows_read == 0:
             break
         if max_docs is not None and len(corpus_ids) >= max_docs and wanted <= collected:
             break

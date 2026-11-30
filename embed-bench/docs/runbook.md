@@ -42,7 +42,7 @@ vllm serve ... &   # launch the candidate engine per the model YAML engine args
 embed-bench gate1 --model qwen3-emb-0.6b-bf16 --models-dir configs/models --base-url http://localhost:8000
 ```
 
-Gate 1 compares vLLM-served embeddings against the sentence-transformers reference: min cosine >= 0.998, mean cosine >= 0.9995. The thresholds were recalibrated after measuring the cross-implementation bf16 kernel noise floor on qwen3-emb-0.6b (see spec v0.5). Batch invariance tolerance 1e-3.
+Gate 1 compares vLLM-served embeddings against the sentence-transformers reference: min cosine >= 0.998, mean cosine >= 0.9995. The thresholds were recalibrated after measuring the cross-implementation bf16 kernel noise floor on qwen3-emb-0.6b (see spec v0.5). Gate 1 also measures batch invariance (the same texts re-sent one-per-request) and reports `batch_min_cosine`/`batch_mean_cosine`; the 1e-3 tolerance is recorded but not enforced until calibrated across models.
 
 ## Stage 1: quality
 
@@ -96,9 +96,9 @@ Known limits: `harrier-27b` will not fit at `GPU_MEM_UTIL=0.5` alongside the ST 
 ## Known scaffold limitations
 
 - Stage 1 keeps the embedded corpus in RAM per (model, dataset, language) and writes shards next to it; with the `--max-docs` cap this is smoke-only. Full runs need the sharded/embed-then-stream plan from spec section 7.
-- Smoke caps: all dev queries with qrels are candidates and their positive documents are always included in the streamed corpus, with filler documents topping up to `--max-docs`; after the cap the loader hunts positives for at most `HUNT_WINDOW_ROWS` (2M) additional rows, so queries whose positives were not found are dropped and the surviving query count can be below `--max-queries`. The cap is approximate and smoke metrics are not comparable to full runs (positives are guaranteed present).
+- Smoke caps: all dev queries with qrels are candidates and their positive documents are always included in the streamed corpus, with filler documents topping up to `--max-docs`; after the cap the loader hunts missing positives for at most `HUNT_WINDOW_ROWS` (2M) additional rows across all shards combined, so queries whose positives were not found are dropped and the surviving query count can be below `--max-queries`. The cap is approximate and smoke metrics are not comparable to full runs (positives are guaranteed present).
 - The MIRACL loader reads topics/qrels TSVs and gzipped JSONL corpus shards directly from the pinned repos (stdlib only); it does not use the `datasets` library, which no longer supports the script-based `miracl/miracl` repo.
-- Throughput concurrency means parallel single-text requests over a thread pool; the engine-side `vllm bench serve` numbers (see `serve/vllm_launch.py`) are the authoritative Stage 2 rows.
+- Throughput concurrency means parallel single-text requests over a thread pool; every request carries a distinct synthetic text and each round uses a fresh seed, so no identical payload is repeated and engine-side caching cannot inflate the numbers. The engine-side `vllm bench serve` numbers (see `serve/vllm_launch.py`) are the authoritative Stage 2 rows.
 - `synthetic_texts` approximates tokens as 0.75 words/token (whitespace heuristic); record it in the manifest, do not quote it as tokenizer-accurate.
 - The vLLM client never sends `dimensions`: MRL truncation is done harness-side via `embed.mrl.slice_mrl` (slice first d dims, then L2-renormalize) per spec section 7, giving exact truncation semantics independent of engine support.
-- Run configs ship with empty `models`/`datasets` lists; fill them (ids matching YAMLs in `configs/models`, `configs/datasets`) before a real run.
+- Run configs ship with empty `models`/`datasets` lists; fill them (ids matching YAMLs in `configs/models`, `configs/datasets`) before a real run. Stage 1 manifests record each dataset's `revision`/`corpus_revision` under `dataset_pins`.

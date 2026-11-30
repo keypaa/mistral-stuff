@@ -79,6 +79,8 @@ def bootstrap_ci(
     seed: int = 20261129,
 ) -> tuple[float, float]:
     data = np.asarray(values, dtype=np.float64)
+    if data.shape[0] == 0:
+        raise ValueError("bootstrap requires at least one value")
     rng = np.random.default_rng(seed)
     indexes = rng.integers(0, data.shape[0], size=(resamples, data.shape[0]))
     means = data[indexes].mean(axis=1)
@@ -97,6 +99,8 @@ def paired_bootstrap_diff(
     a = np.asarray(values_a, dtype=np.float64)
     b = np.asarray(values_b, dtype=np.float64)
     diff = a - b
+    if diff.shape[0] == 0:
+        raise ValueError("bootstrap requires at least one value")
     rng = np.random.default_rng(seed)
     indexes = rng.integers(0, diff.shape[0], size=(resamples, diff.shape[0]))
     means = diff[indexes].mean(axis=1)

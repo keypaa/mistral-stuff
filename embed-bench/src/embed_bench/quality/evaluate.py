@@ -59,6 +59,6 @@ def evaluate_eval_set(
         axis=0,
     ).astype(np.float32, copy=False)
     _, top_idx = exact_topk(query_vectors, sorted(shard_dir.glob("shard-*.npy")), TOP_K)
-    rankings = [[eval_set.corpus_ids[i] for i in row] for row in top_idx]
+    rankings = [[eval_set.corpus_ids[i] for i in row if i >= 0] for row in top_idx]
     per_query = per_query_metrics(rankings, eval_set.qrels, run_cfg.metrics)
     return _summarize(per_query, eval_set.language, len(eval_set.queries), run_cfg.bootstrap)

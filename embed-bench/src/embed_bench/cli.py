@@ -37,7 +37,9 @@ def _cmd_gate1(args) -> int:
     reference = SentenceTransformersBackend(spec).embed_documents(texts)
     candidate = VllmClient(args.base_url, model=spec.repo, dim=spec.dim_native)
     vectors = candidate.embed_documents(texts)
-    report = gate1_check(vectors, reference)
+    probe = VllmClient(args.base_url, model=spec.repo, dim=spec.dim_native, max_batch=1)
+    probe_vectors = probe.embed_documents(texts[:64])
+    report = gate1_check(vectors, reference, batch_probe=probe_vectors)
     print(report)
     return 0 if report["passed"] else 1
 

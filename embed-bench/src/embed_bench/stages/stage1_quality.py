@@ -26,6 +26,14 @@ def run_stage1(
             "seed": run_cfg.seed,
             "models": sorted(models),
             "datasets": sorted(run_cfg.datasets),
+            "dataset_pins": {
+                dataset_id: {
+                    "revision": datasets[dataset_id].revision,
+                    "corpus_repo": datasets[dataset_id].corpus_repo,
+                    "corpus_revision": datasets[dataset_id].corpus_revision,
+                }
+                for dataset_id in run_cfg.datasets
+            },
             "languages": {
                 "priority": run_cfg.languages_priority,
                 "secondary": run_cfg.languages_secondary,

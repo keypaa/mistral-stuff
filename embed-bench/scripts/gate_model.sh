@@ -8,6 +8,7 @@ BENCH_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 MODELS_DIR="${MODELS_DIR:-$BENCH_DIR/configs/models}"
 DOCUMENTS="${DOCUMENTS:-1000}"
 LOG="${LOG:-/tmp/vllm-${MODEL_ID}.log}"
+MAX_WAIT="${MAX_WAIT:-3600}"
 
 SPEC_YAML="$MODELS_DIR/$MODEL_ID.yaml"
 if [ ! -f "$SPEC_YAML" ]; then
@@ -48,14 +49,21 @@ teardown() {
 }
 trap teardown EXIT
 
-until curl -sf "http://127.0.0.1:$PORT/health" > /dev/null; do
-  sleep 5
+for _ in $(seq 1 "$MAX_WAIT"); do
+  if curl -sf --max-time 2 "http://127.0.0.1:$PORT/health" > /dev/null; then
+    break
+  fi
   if ! kill -0 "$SERVER_PID" 2>/dev/null; then
     echo "vllm exited before becoming healthy; last log lines:" >&2
     tail -30 "$LOG" >&2
     exit 1
   fi
+  sleep 1
 done
+if ! curl -sf --max-time 2 "http://127.0.0.1:$PORT/health" > /dev/null; then
+  echo "vllm did not become healthy within ${MAX_WAIT}s" >&2
+  exit 1
+fi
 
 set +e
 embed-bench gate1 --model "$MODEL_ID" --models-dir "$MODELS_DIR" --base-url "http://127.0.0.1:$PORT" --documents "$DOCUMENTS"

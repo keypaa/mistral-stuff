@@ -25,10 +25,16 @@ def synthetic_texts(
     ]
 
 
-def _timed_round(client: VllmClient, texts: list[str], concurrency: int) -> float:
+def _timed_round(
+    client: VllmClient,
+    input_tokens: int,
+    concurrency: int,
+    seed: int,
+) -> float:
+    texts = synthetic_texts(input_tokens, concurrency, seed=seed)
     started = time.perf_counter()
     with ThreadPoolExecutor(max_workers=concurrency) as pool:
-        list(pool.map(client.embed_documents, [texts] * concurrency))
+        list(pool.map(client.embed_documents, [[text] for text in texts]))
     return time.perf_counter() - started
 
 
@@ -40,10 +46,11 @@ def run_cell(
     repeats: int = 5,
     seed: int = 20261129,
 ) -> dict:
-    texts = synthetic_texts(input_tokens, 1, seed=seed)
-    for _ in range(warmup):
-        _timed_round(client, texts, concurrency)
-    durations = [_timed_round(client, texts, concurrency) for _ in range(repeats)]
+    durations = []
+    for round_index in range(warmup + repeats):
+        duration = _timed_round(client, input_tokens, concurrency, seed=seed + round_index)
+        if round_index >= warmup:
+            durations.append(duration)
     median = statistics.median(durations)
     tokens_per_s = input_tokens * concurrency / median
     sorted_durations = sorted(durations)

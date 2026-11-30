@@ -37,3 +37,12 @@ def test_save_shards_roundtrip(tmp_path):
     ]
     rebuilt = np.concatenate([np.load(p) for p in paths])
     assert np.array_equal(rebuilt, docs)
+
+
+def test_exact_topk_pads_missing_slots_with_minus_one():
+    rng = np.random.default_rng(7)
+    docs = rng.normal(size=(3, 8)).astype(np.float32)
+    queries = rng.normal(size=(1, 8)).astype(np.float32)
+    _, top_idx = exact_topk(queries, [docs], 10)
+    assert set(top_idx[0, :3].tolist()) == {0, 1, 2}
+    assert set(top_idx[0].tolist()) == {0, 1, 2, -1}

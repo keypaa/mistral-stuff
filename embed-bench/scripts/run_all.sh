@@ -123,7 +123,9 @@ for MODEL in "${MODELS[@]}"; do
     continue
   fi
 
-  : > "$STATUS_FILE"
+  if [ "$DRY_RUN" != "1" ]; then
+    : > "$STATUS_FILE"
+  fi
 
   readarray -t SPEC < <(python - "$SPEC_YAML" <<'PY'
 import sys, yaml
@@ -181,7 +183,7 @@ PY
 
   HEALTHY=0
   for _ in $(seq 1 "$MAX_WAIT"); do
-    if curl -sf "http://127.0.0.1:$VLLM_PORT/health" > /dev/null 2>&1; then
+    if curl -sf --max-time 2 "http://127.0.0.1:$VLLM_PORT/health" > /dev/null 2>&1; then
       HEALTHY=1
       break
     fi

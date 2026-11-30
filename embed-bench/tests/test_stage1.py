@@ -120,3 +120,29 @@ def test_stage1_quarantines_failed_run(tmp_path, monkeypatch):
     failed = list(runs.glob("test-stage1-failed-*"))
     assert len(failed) == 1
     assert (failed[0] / "manifest.json").exists()
+
+
+def test_small_corpus_rankings_have_no_phantom_docs(tmp_path, monkeypatch):
+    from embed_bench.datasets.base import EvalSet
+
+    eval_set = EvalSet(
+        language="en",
+        queries=["q1"],
+        qrels=[frozenset({"d1"})],
+        corpus_ids=["d1", "d2", "d3"],
+        corpus_texts=["one", "two", "three"],
+    )
+    monkeypatch.setattr(stage1, "load_eval_set", lambda *a, **k: eval_set)
+    run_dir = stage1.run_stage1(
+        _run_cfg(),
+        {"stub-model": object()},
+        {"stub": StubDataset()},
+        tmp_path,
+        lambda spec: StubBackend(dim=8),
+    )
+    import json
+
+    row = json.loads((run_dir / "metrics.json").read_text())[0]
+    assert row["queries"] == 1
+    for metric in row["metrics"].values():
+        assert metric["mean"] == metric["mean"]

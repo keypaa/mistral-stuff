@@ -57,7 +57,11 @@ def rowwise_cosine(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return np.sum(l2_normalize(a) * l2_normalize(b), axis=1)
 
 
-def gate1_check(candidate: np.ndarray, reference: np.ndarray) -> dict:
+def gate1_check(
+    candidate: np.ndarray,
+    reference: np.ndarray,
+    batch_probe: np.ndarray | None = None,
+) -> dict:
     cosine = rowwise_cosine(candidate, reference)
     report = {
         "min_cosine": float(cosine.min()),
@@ -66,6 +70,11 @@ def gate1_check(candidate: np.ndarray, reference: np.ndarray) -> dict:
         "mean_threshold": GATE1_MEAN_COSINE,
         "passed": bool(cosine.min() >= GATE1_MIN_COSINE and cosine.mean() >= GATE1_MEAN_COSINE),
     }
+    if batch_probe is not None:
+        batch_cosine = rowwise_cosine(batch_probe, reference[: batch_probe.shape[0]])
+        report["batch_min_cosine"] = float(batch_cosine.min())
+        report["batch_mean_cosine"] = float(batch_cosine.mean())
+        report["batch_tolerance"] = GATE1_BATCH_TOLERANCE
     return report
 
 
