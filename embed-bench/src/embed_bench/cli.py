@@ -34,10 +34,23 @@ def _cmd_gate1(args) -> int:
     from embed_bench.embed.vllm_client import VllmClient
 
     texts = synthetic_texts(128, args.documents, seed=20261129)
-    reference = SentenceTransformersBackend(spec).embed_documents(texts)
-    candidate = VllmClient(args.base_url, model=spec.repo, dim=spec.dim_native)
+    reference_backend = SentenceTransformersBackend(spec)
+    reference = reference_backend.embed_documents(texts)
+    document_prefix = reference_backend.document_prefix()
+    candidate = VllmClient(
+        args.base_url,
+        model=spec.repo,
+        dim=spec.dim_native,
+        document_prefix=document_prefix,
+    )
     vectors = candidate.embed_documents(texts)
-    probe = VllmClient(args.base_url, model=spec.repo, dim=spec.dim_native, max_batch=1)
+    probe = VllmClient(
+        args.base_url,
+        model=spec.repo,
+        dim=spec.dim_native,
+        document_prefix=document_prefix,
+        max_batch=1,
+    )
     probe_vectors = probe.embed_documents(texts[:64])
     report = gate1_check(vectors, reference, batch_probe=probe_vectors)
     print(report)
@@ -64,7 +77,7 @@ def _cmd_quality(args) -> int:
     except KeyError as exc:
         print(f"unknown id in run config: {exc}", file=sys.stderr)
         return 2
-    run_stage1(
+    run_dir = run_stage1(
         run_cfg,
         selected_models,
         selected_datasets,
@@ -73,6 +86,7 @@ def _cmd_quality(args) -> int:
         max_docs=args.max_docs,
         max_queries=args.max_queries,
     )
+    print(f"quality metrics -> {run_dir / 'metrics.json'}")
     return 0
 
 
@@ -81,7 +95,8 @@ def _cmd_throughput(args) -> int:
     if args.run_id:
         run_cfg = run_cfg.model_copy(update={"run_id": args.run_id})
     spec = load_model_spec(args.models_dir / f"{args.model}.yaml")
-    run_stage2(run_cfg, spec, args.base_url, args.out_root)
+    run_dir = run_stage2(run_cfg, spec, args.base_url, args.out_root)
+    print(f"throughput metrics -> {run_dir / 'metrics.json'}")
     return 0
 
 

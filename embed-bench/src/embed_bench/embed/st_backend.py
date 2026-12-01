@@ -50,6 +50,13 @@ class SentenceTransformersBackend:
                 return candidate
         return None
 
+    def document_prefix(self) -> str:
+        name = self._document_prompt_name()
+        if name is None:
+            return ""
+        prompt = self.prompts.get(name, "")
+        return prompt if isinstance(prompt, str) else ""
+
     def _encode(self, texts: list[str], prompt_name: str | None) -> np.ndarray:
         kwargs: dict = {"batch_size": self._batch_size}
         if prompt_name is not None:
