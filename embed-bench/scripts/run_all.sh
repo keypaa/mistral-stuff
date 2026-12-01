@@ -132,12 +132,13 @@ import sys, yaml
 spec = yaml.safe_load(open(sys.argv[1]))
 print(spec.get("repo", ""))
 print(spec.get("revision", ""))
-print(" ".join(spec.get("engine", {}).get("args", [])))
+for arg in spec.get("engine", {}).get("args", []):
+    print(arg)
 PY
 )
   REPO="${SPEC[0]:-}"
   REVISION="${SPEC[1]:-}"
-  ENGINE_ARGS="${SPEC[2]:-}"
+  ARGS=("${SPEC[@]:2}")
 
   if [ -z "$REPO" ] || [ -z "$REVISION" ]; then
     echo "  ! could not parse repo/revision from $SPEC_YAML, skipping" >&2
@@ -164,7 +165,7 @@ PY
   }
 
   if [ "$DRY_RUN" = "1" ]; then
-    echo "DRY-RUN: nohup vllm serve $REPO --revision $REVISION --port $VLLM_PORT $ENGINE_ARGS --gpu-memory-utilization $GPU_MEM_UTIL > $RESULTS_DIR/$MODEL.serve.log 2>&1 &"
+    echo "DRY-RUN: nohup vllm serve $REPO --revision $REVISION --port $VLLM_PORT ${ARGS[*]} --gpu-memory-utilization $GPU_MEM_UTIL > $RESULTS_DIR/$MODEL.serve.log 2>&1 &"
     echo "DRY-RUN: wait for http://127.0.0.1:$VLLM_PORT/health (max ${MAX_WAIT}s)"
     echo "DRY-RUN: gate1 + throughput would follow; no status files written in dry-run mode"
     continue
@@ -172,7 +173,7 @@ PY
 
   SERVE_LOG="$RESULTS_DIR/$MODEL.serve.log"
   nohup vllm serve "$REPO" --revision "$REVISION" --port "$VLLM_PORT" \
-    $ENGINE_ARGS --gpu-memory-utilization "$GPU_MEM_UTIL" \
+    "${ARGS[@]}" --gpu-memory-utilization "$GPU_MEM_UTIL" \
     > "$SERVE_LOG" 2>&1 &
   SERVER_PID=$!
 
@@ -188,6 +189,9 @@ PY
       break
     fi
     if ! kill -0 "$SERVER_PID" 2> /dev/null; then
+      break
+    fi
+    if grep -q "Engine core initialization failed" "$SERVE_LOG" 2> /dev/null; then
       break
     fi
     sleep 1

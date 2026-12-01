@@ -21,12 +21,13 @@ import sys, yaml
 spec = yaml.safe_load(open(sys.argv[1]))
 print(spec["repo"])
 print(spec["revision"])
-print(" ".join(spec["engine"]["args"]))
+for arg in spec["engine"]["args"]:
+    print(arg)
 PY
 )
 REPO="${SPEC[0]:-}"
 REVISION="${SPEC[1]:-}"
-ENGINE_ARGS="${SPEC[2]:-}"
+ARGS=("${SPEC[@]:2}")
 
 if [ -z "$REPO" ] || [ -z "$REVISION" ]; then
   echo "could not parse repo/revision from $SPEC_YAML" >&2
@@ -41,7 +42,7 @@ echo "== gate0: $MODEL_ID"
 embed-bench gate0 --model "$MODEL_ID" --models-dir "$MODELS_DIR"
 
 echo "== serving $REPO @ $REVISION on :$PORT (log: $LOG)"
-nohup vllm serve "$REPO" --revision "$REVISION" --port "$PORT" $ENGINE_ARGS > "$LOG" 2>&1 &
+nohup vllm serve "$REPO" --revision "$REVISION" --port "$PORT" "${ARGS[@]}" > "$LOG" 2>&1 &
 SERVER_PID=$!
 teardown() {
   kill "$SERVER_PID" 2>/dev/null || true
