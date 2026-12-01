@@ -181,6 +181,7 @@ PY
     teardown_server "$REPO" "$SERVER_PID"
   }
   trap cleanup EXIT
+  trap 'exit 143' TERM INT HUP
 
   HEALTHY=0
   for _ in $(seq 1 "$MAX_WAIT"); do

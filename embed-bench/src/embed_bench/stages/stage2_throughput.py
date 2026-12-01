@@ -37,6 +37,10 @@ def run_stage2(run_cfg, spec, base_url: str, out_root):
             repeats=run_cfg.repeats,
             seed=run_cfg.seed,
         )
+        for row in rows:
+            row["model"] = spec.id
+            row["model_repo"] = spec.repo
+            row["revision"] = spec.revision
         with open(run_dir / "metrics.json", "w", encoding="utf-8") as handle:
             json.dump(rows, handle, indent=2, sort_keys=True)
     except Exception:
