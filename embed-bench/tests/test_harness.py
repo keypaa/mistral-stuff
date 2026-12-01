@@ -29,3 +29,16 @@ def test_synthetic_texts_deterministic():
     second = synthetic_texts(64, 3, seed=11)
     assert first == second
     assert all(len(text.split()) > 0 for text in first)
+
+
+def test_run_grid_records_error_rows_without_aborting():
+    from embed_bench.throughput.harness import run_grid
+
+    class ExplodingClient:
+        def embed_documents(self, texts):
+            raise RuntimeError("longer than max model length")
+
+    rows = run_grid(ExplodingClient(), [32, 8192], [1], warmup=0, repeats=1, seed=1)
+    assert len(rows) == 2
+    assert all("error" in row for row in rows)
+    assert [row["input_tokens"] for row in rows] == [32, 8192]

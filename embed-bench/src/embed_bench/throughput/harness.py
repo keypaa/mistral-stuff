@@ -81,9 +81,18 @@ def run_grid(
     rows = []
     for input_tokens in input_tokens_list:
         for concurrency in concurrency_list:
-            rows.append(
-                run_cell(client, input_tokens, concurrency, warmup, repeats, seed)
-            )
+            try:
+                rows.append(
+                    run_cell(client, input_tokens, concurrency, warmup, repeats, seed)
+                )
+            except Exception as exc:
+                rows.append(
+                    {
+                        "input_tokens": input_tokens,
+                        "concurrency": concurrency,
+                        "error": f"{type(exc).__name__}: {exc}",
+                    }
+                )
     return rows
 
 

@@ -1,5 +1,5 @@
 run_id: stage2-throughput-001
-input_tokens: [32, 128, 512, 2048, 8192]
+input_tokens: [32, 128, 512, 2048, 4096]
 concurrency: [1, 8, 32, 128, 512]
 warmup: 3
 repeats: 5
