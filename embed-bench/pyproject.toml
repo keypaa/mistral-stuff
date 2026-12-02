@@ -14,7 +14,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-hf = ["datasets>=2.19", "sentence-transformers>=3.0", "torch>=2.3"]
+hf = [
+    "datasets>=2.19",
+    "sentence-transformers>=5.4.1",
+    "transformers>=5.2.0",
+    "torch>=2.3",
+    "peft",
+    "xformers",
+]
 serve = ["vllm>=0.20"]
 dev = ["pytest>=8.0"]
 
