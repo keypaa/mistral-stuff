@@ -68,6 +68,8 @@ def gate1_check(
         "mean_cosine": float(cosine.mean()),
         "min_threshold": GATE1_MIN_COSINE,
         "mean_threshold": GATE1_MEAN_COSINE,
+        "below_min_count": int((cosine < GATE1_MIN_COSINE).sum()),
+        "n_rows": int(cosine.shape[0]),
         "passed": bool(cosine.min() >= GATE1_MIN_COSINE and cosine.mean() >= GATE1_MEAN_COSINE),
     }
     if batch_probe is not None:
