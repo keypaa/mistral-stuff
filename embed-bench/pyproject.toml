@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "embed-bench"
+version = "0.4.0"
+description = "Reproducible embedding-model benchmark harness for Sift (spec: docs/sift-embedding-benchmark.md)"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+hf = [
+    "datasets>=2.19",
+    "sentence-transformers>=5.4.1",
+    "transformers>=5.2.0",
+    "torch>=2.3",
+    "peft",
+    "xformers",
+]
+serve = ["vllm>=0.20"]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+embed-bench = "embed_bench.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/embed_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

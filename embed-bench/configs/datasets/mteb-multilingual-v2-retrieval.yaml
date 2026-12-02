@@ -1,0 +1,5 @@
+id: mteb-multilingual-v2-retrieval
+repo: mteb/mteb
+revision: TODO_PIN_SHA
+languages: [en, zh, ru, fr, es, de, it]
+role: gate2_cross_check

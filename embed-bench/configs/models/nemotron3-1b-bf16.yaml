@@ -1,0 +1,17 @@
+id: nemotron3-1b-bf16
+repo: nvidia/Nemotron-3-Embed-1B-BF16
+revision: c0c9fea93ea424587517f2c59e20db9f1d6bf615
+license_expected: openmdw-1.1
+license_class: permissive
+tier: A
+dim_native: 2048
+mrl_dims: [2048, 1024, 512]
+max_len: 32768
+pooling: mean
+prompts:
+  source: explicit
+  query: "query: "
+  document: "passage: "
+engine:
+  name: vllm
+  args: ["--runner", "pooling", "--dtype", "bfloat16", "--max-model-len", "32768"]

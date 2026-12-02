@@ -1,0 +1,15 @@
+id: qwen3-emb-8b-bf16
+repo: Qwen/Qwen3-Embedding-8B
+revision: 1d8ad4ca9b3dd8059ad90a75d4983776a23d44af
+license_expected: apache-2.0
+license_class: permissive
+tier: A
+dim_native: 4096
+mrl_dims: [4096, 3072, 2048, 1536, 1024, 768, 512, 256, 128]
+max_len: 8192
+pooling: last_token
+prompts:
+  source: from_st_config
+engine:
+  name: vllm
+  args: ["--runner", "pooling", "--dtype", "bfloat16", "--max-model-len", "8192"]

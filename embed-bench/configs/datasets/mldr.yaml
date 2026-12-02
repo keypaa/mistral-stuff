@@ -1,0 +1,5 @@
+id: mldr
+repo: Shitao/MLDR
+revision: d67138e705d963e346253a80e59676ddb418810a
+languages: [en, zh, ru, fr, es, de, it, ar, bn, ja, ko, th, sw]
+role: long_input

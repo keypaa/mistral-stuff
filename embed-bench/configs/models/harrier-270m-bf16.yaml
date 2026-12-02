@@ -1,0 +1,15 @@
+id: harrier-270m-bf16
+repo: microsoft/harrier-oss-v1-270m
+revision: 31de22b673913c7d658c0f03f792d77c2dcf8ebd
+license_expected: mit
+license_class: permissive
+tier: B
+dim_native: 640
+mrl_dims: []
+max_len: 32768
+pooling: last_token
+prompts:
+  source: from_st_config
+engine:
+  name: vllm
+  args: ["--runner", "pooling", "--dtype", "bfloat16", "--max-model-len", "32768"]

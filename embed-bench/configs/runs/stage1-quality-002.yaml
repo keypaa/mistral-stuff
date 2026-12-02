@@ -1,0 +1,12 @@
+run_id: stage1-quality-002
+seed: 20261129
+models: [qwen3-emb-0.6b-bf16]
+datasets: [miracl-dev]
+languages_priority: [en, zh, ru, fr, es]
+languages_secondary: report_only
+metrics: [ndcg@10, recall@10, recall@100, mrr@10]
+search: exact_cosine_fp32
+bootstrap:
+  resamples: 1000
+  ci: 0.95
+  seed: 20261129
