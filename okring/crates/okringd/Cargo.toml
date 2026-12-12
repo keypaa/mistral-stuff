@@ -1,0 +1,20 @@
+[package]
+name = "okringd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "okringd"
+path = "src/main.rs"
+
+[dependencies]
+okring-core = { path = "../okring-core" }
+futures-lite.workspace = true
+serde.workspace = true
+tokio.workspace = true
+zbus.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+clap.workspace = true
+anyhow.workspace = true

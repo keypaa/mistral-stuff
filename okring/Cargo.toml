@@ -1,0 +1,37 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/okring-core",
+    "crates/okringd",
+    "crates/okringctl",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[workspace.dependencies]
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+num-bigint = { version = "0.4", features = ["rand"] }
+num-traits = "0.2"
+rand = "0.8"
+sha2 = "0.10"
+hkdf = "0.12"
+aes = "0.8"
+cbc = { version = "0.1", features = ["alloc", "block-padding"] }
+zeroize = { version = "1", features = ["derive"] }
+futures-lite = "2"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync", "signal", "time", "fs"] }
+zbus = "5"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+clap = { version = "4", features = ["derive"] }
+thiserror = "2"
+anyhow = "1"
+
+[profile.release]
+lto = "thin"
+strip = true
