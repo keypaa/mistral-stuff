@@ -1,0 +1,40 @@
+# Maintainer: Omarchy
+pkgname=okring
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Crash-proof memory-safe org.freedesktop.secrets daemon for Omarchy"
+arch=(x86_64 aarch64)
+url="https://github.com/omarchy/okring"
+license=(MIT)
+depends=(glibc gcc-libs)
+makedepends=(rust cargo)
+optdepends=('libsecret: secret-tool and libsecret client support'
+            'python-secretstorage: python client support'
+            'openssh: ssh-agent (replaces gnome-keyring ssh agent)')
+provides=(org.freedesktop.secrets)
+conflicts=(org.freedesktop.secrets)
+source=("$pkgname-$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+    cd "$pkgname-$pkgver"
+    export CARGO_TARGET_DIR=target
+    cargo build --release --locked
+}
+
+check() {
+    cd "$pkgname-$pkgver"
+    cargo test --locked
+}
+
+package() {
+    cd "$pkgname-$pkgver"
+    install -Dm755 target/release/okringd "$pkgdir/usr/bin/okringd"
+    install -Dm755 target/release/okringctl "$pkgdir/usr/bin/okringctl"
+    install -Dm644 packaging/okringd.service \
+        "$pkgdir/usr/lib/systemd/user/okringd.service"
+    install -Dm644 packaging/org.freedesktop.secrets.service \
+        "$pkgdir/usr/share/dbus-1/services/org.freedesktop.secrets.service"
+    install -Dm644 README.md "$pkgdir/usr/share/doc/okring/README.md"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/okring/LICENSE"
+}

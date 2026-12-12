@@ -1,0 +1,19 @@
+[package]
+name = "okringctl"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "okringctl"
+path = "src/main.rs"
+
+[dependencies]
+okring-core = { path = "../okring-core" }
+zbus.workspace = true
+tokio.workspace = true
+clap.workspace = true
+anyhow.workspace = true
+tracing-subscriber.workspace = true
+serde_json.workspace = true
+serde.workspace = true
